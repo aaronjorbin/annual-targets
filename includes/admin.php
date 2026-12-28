@@ -7,6 +7,9 @@
 
 namespace AnnualTargets;
 
+// Not covered, because this runs while WordPress loads, before PHPUnit starts recording.
+defined( 'ABSPATH' ) || exit; // @codeCoverageIgnore
+
 use WP_Post;
 
 const NONCE_NAME = 'annual_targets_nonce';

@@ -1,0 +1,19 @@
+# Files that are for development only, and are left out of the plugin as it is distributed.
+# Read by `wp dist-archive` and by the WordPress.org deploy actions.
+.cache
+.distignore
+.git
+.gitignore
+README.md
+bin
+composer.json
+composer.lock
+coverage
+node_modules
+package-lock.json
+package.json
+phpcs.xml.dist
+phpunit.xml.dist
+tests
+vendor
+vitest.config.js
