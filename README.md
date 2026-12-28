@@ -44,8 +44,15 @@ npm test        # Every test, with coverage. Fails below 100%.
 composer lint   # WordPress coding standards.
 ```
 
-`WP_VERSION=6.9 composer test` tests another WordPress release. Delete `.cache` to pick up a new
-latest release.
+`WP_VERSION=6.9 composer test` tests another WordPress release, and `WP_VERSION=nightly` the latest
+nightly build. Delete `.cache` to pick up a new latest release or nightly build.
+
+`bin/build-dist.sh` assembles the plugin as it is distributed, without the files that `.distignore`
+lists, in `dist/annual-targets` and `dist/annual-targets.zip`.
+
+GitHub Actions runs the tests, the coding standards and
+[Plugin Check](https://wordpress.org/plugins/plugin-check/) on every pull request and push to `main`.
+Publishing a GitHub release attaches the zip to it. The tag must be the version of the plugin.
 
 PHPUnit is on 12.5, not the latest, because newer major versions need a newer PHP than the 8.3 this
 was developed with.

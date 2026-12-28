@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Downloads WordPress and its SQLite drop-in to .cache, so tests need no database server.
-# Set WP_VERSION to test another release, for example WP_VERSION=6.9. Defaults to the latest.
+# Set WP_VERSION to test another release, for example WP_VERSION=6.9, or WP_VERSION=nightly for the
+# latest nightly build. Defaults to the latest release.
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
@@ -8,8 +9,11 @@ version="${WP_VERSION:-latest}"
 dir=".cache/wordpress-$version"
 [ -f "$dir/wp-content/db.php" ] && exit 0
 
-archive=latest.zip
-[ "$version" = latest ] || archive="wordpress-$version.zip"
+case "$version" in
+	latest) archive=latest.zip ;;
+	nightly) archive=nightly-builds/wordpress-latest.zip ;;
+	*) archive="wordpress-$version.zip" ;;
+esac
 
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT

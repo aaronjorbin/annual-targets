@@ -1,0 +1,132 @@
+name: Tests
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+  # WordPress nightly changes every day, so the tests run daily to catch what breaks.
+  schedule:
+    - cron: '23 6 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  php:
+    name: PHP ${{ matrix.php }}, WordPress ${{ matrix.wordpress }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    strategy:
+      fail-fast: false
+      matrix:
+        # The plugin supports PHP 7.4, but PHPUnit 12 needs 8.3. The syntax job covers 7.4.
+        php: [ '8.3', '8.6' ]
+        # `nightly` is the latest nightly build. `6.9` is the oldest release the plugin supports.
+        wordpress: [ 'nightly', 'latest', '6.9' ]
+        include:
+          # Coverage is measured on PHP 8.3, as the coverage drivers do not support PHP 8.6 yet.
+          - php: '8.3'
+            coverage: pcov
+          - php: '8.6'
+            coverage: none
+        exclude:
+          # WordPress 6.9 raises deprecations on PHP 8.6, which fail the tests.
+          - php: '8.6'
+            wordpress: '6.9'
+
+    env:
+      WP_VERSION: ${{ matrix.wordpress }}
+
+    steps:
+      - name: Check out the plugin
+        uses: actions/checkout@v7
+
+      - name: Set up PHP ${{ matrix.php }}
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: sqlite3, pdo_sqlite, mbstring
+          coverage: ${{ matrix.coverage }}
+          tools: composer
+
+      - name: Install the PHP dependencies
+        run: composer install --no-interaction --no-progress
+
+      # The tests run on SQLite, so they need no database server.
+      - name: Install WordPress ${{ matrix.wordpress }}
+        run: bash bin/install-wp.sh
+
+      - name: Run the PHP tests
+        if: matrix.coverage == 'none'
+        run: vendor/bin/phpunit --no-coverage
+
+      - name: Run the PHP tests, requiring every line to be covered
+        if: matrix.coverage != 'none'
+        run: composer test
+
+  php-syntax:
+    name: PHP 7.4 syntax
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out the plugin
+        uses: actions/checkout@v7
+
+      - name: Set up PHP 7.4
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '7.4'
+          coverage: none
+
+      # The oldest PHP the plugin supports cannot run the tests, so this only checks that it can parse the plugin.
+      - name: Check that PHP 7.4 can parse the plugin
+        run: find annual-targets.php includes -name '*.php' -print0 | xargs -0 -n 1 php -l
+
+  phpcs:
+    name: PHP coding standards
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out the plugin
+        uses: actions/checkout@v7
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          coverage: none
+          tools: composer, cs2pr
+
+      - name: Install the PHP dependencies
+        run: composer install --no-interaction --no-progress
+
+      - name: Check the PHP files against the WordPress coding standards
+        run: vendor/bin/phpcs -q --report=checkstyle | cs2pr
+
+  javascript:
+    name: JavaScript
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Check out the plugin
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: lts/*
+          cache: npm
+
+      - name: Install the JavaScript dependencies
+        run: npm ci
+
+      - name: Run the JavaScript tests, requiring full coverage
+        run: npm run test:js

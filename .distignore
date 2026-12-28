@@ -3,12 +3,14 @@
 .cache
 .distignore
 .git
+.github
 .gitignore
 README.md
 bin
 composer.json
 composer.lock
 coverage
+dist
 node_modules
 package-lock.json
 package.json
