@@ -1,0 +1,26 @@
+<?xml version="1.0"?>
+<phpunit
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:noNamespaceSchemaLocation="vendor/phpunit/phpunit/phpunit.xsd"
+	bootstrap="tests/php/bootstrap.php"
+	cacheDirectory=".cache/phpunit"
+	failOnRisky="true"
+	failOnWarning="true"
+	failOnDeprecation="true"
+	failOnNotice="true"
+>
+	<testsuites>
+		<testsuite name="annual-targets">
+			<directory>tests/php</directory>
+		</testsuite>
+	</testsuites>
+	<!--
+		annual-targets.php is left out because it only declares constants and adds hooks. It runs while
+		WordPress loads, before PHPUnit starts recording. The tests still rely on every hook it adds.
+	-->
+	<source>
+		<include>
+			<directory>includes</directory>
+		</include>
+	</source>
+</phpunit>

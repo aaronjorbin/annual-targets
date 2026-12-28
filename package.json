@@ -1,0 +1,22 @@
+{
+  "name": "annual-targets",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Tests for the Annual Targets blocks. The plugin itself needs no build step.",
+  "license": "GPL-2.0-or-later",
+  "type": "module",
+  "scripts": {
+    "test:js": "vitest run --coverage",
+    "test:php": "composer test",
+    "test": "npm run test:js && npm run test:php"
+  },
+  "devDependencies": {
+    "@testing-library/dom": "10.4.2",
+    "@testing-library/react": "16.3.3",
+    "@vitest/coverage-v8": "5.1.2",
+    "@wordpress/element": "10.4.1",
+    "@wordpress/i18n": "7.4.1",
+    "happy-dom": "21.0.4",
+    "vitest": "5.1.2"
+  }
+}

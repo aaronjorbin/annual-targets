@@ -1,0 +1,16 @@
+<?xml version="1.0"?>
+<ruleset name="Annual Targets">
+	<file>annual-targets.php</file>
+	<file>includes</file>
+	<arg value="sp"/>
+	<arg name="extensions" value="php"/>
+	<config name="minimum_wp_version" value="6.9"/>
+	<rule ref="WordPress"/>
+	<rule ref="WordPress.WP.I18n">
+		<properties>
+			<property name="text_domain" type="array">
+				<element value="annual-targets"/>
+			</property>
+		</properties>
+	</rule>
+</ruleset>

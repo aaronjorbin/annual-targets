@@ -1,0 +1,53 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "annual-targets/posts",
+	"title": "Target Posts",
+	"category": "widgets",
+	"icon": "editor-ol",
+	"description": "Lists the posts that count towards an annual target.",
+	"keywords": [
+		"goal",
+		"target",
+		"year"
+	],
+	"textdomain": "annual-targets",
+	"attributes": {
+		"targetId": {
+			"type": "integer",
+			"default": 0
+		},
+		"order": {
+			"type": "string",
+			"enum": [
+				"asc",
+				"desc"
+			],
+			"default": "desc"
+		},
+		"showDate": {
+			"type": "boolean",
+			"default": true
+		}
+	},
+	"supports": {
+		"html": false,
+		"align": [
+			"wide",
+			"full"
+		],
+		"color": {
+			"link": true
+		},
+		"spacing": {
+			"margin": true,
+			"padding": true
+		},
+		"typography": {
+			"fontSize": true,
+			"lineHeight": true
+		}
+	},
+	"editorScript": "annual-targets-editor",
+	"style": "annual-targets-blocks"
+}

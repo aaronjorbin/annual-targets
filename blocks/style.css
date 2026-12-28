@@ -1,0 +1,33 @@
+.wp-block-annual-targets-progress__text {
+	margin: 0 0 0.5em;
+}
+
+.wp-block-annual-targets-progress progress {
+	appearance: none;
+	background: color-mix(in srgb, currentColor 20%, transparent);
+	border: 0;
+	border-radius: 1em;
+	color: inherit;
+	display: block;
+	height: 0.75em;
+	overflow: hidden;
+	width: 100%;
+}
+
+.wp-block-annual-targets-progress progress::-webkit-progress-bar {
+	background: transparent;
+}
+
+.wp-block-annual-targets-progress progress::-webkit-progress-value {
+	background: currentColor;
+}
+
+.wp-block-annual-targets-progress progress::-moz-progress-bar {
+	background: currentColor;
+}
+
+.wp-block-annual-targets-posts time,
+.wp-block-annual-targets-posts__words {
+	font-size: 0.85em;
+	white-space: nowrap;
+}

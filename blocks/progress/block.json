@@ -1,0 +1,41 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "annual-targets/progress",
+	"title": "Target Progress",
+	"category": "widgets",
+	"icon": "chart-bar",
+	"description": "Shows how much has been published towards an annual target.",
+	"keywords": [
+		"goal",
+		"target",
+		"year"
+	],
+	"textdomain": "annual-targets",
+	"attributes": {
+		"targetId": {
+			"type": "integer",
+			"default": 0
+		}
+	},
+	"supports": {
+		"html": false,
+		"align": [
+			"wide",
+			"full"
+		],
+		"color": {
+			"link": false
+		},
+		"spacing": {
+			"margin": true,
+			"padding": true
+		},
+		"typography": {
+			"fontSize": true,
+			"lineHeight": true
+		}
+	},
+	"editorScript": "annual-targets-editor",
+	"style": "annual-targets-blocks"
+}
