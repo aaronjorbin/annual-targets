@@ -29,7 +29,24 @@ final class TargetsTest extends TestCase {
 		$this->assertTrue( $type->show_ui );
 		$this->assertFalse( $type->public );
 		$this->assertFalse( $type->show_in_rest );
+		$this->assertFalse( $type->randomable );
 		$this->assertSame( 'edit_pages', $type->cap->edit_posts );
+	}
+
+	public function test_discussion_is_closed_on_targets_only(): void {
+		$open   = array(
+			'comment_status' => 'open',
+			'ping_status'    => 'open',
+		);
+		$target = $this->create_target( $this->create_tag(), array(), $open );
+		$post   = wp_insert_post( $open + array( 'post_title' => 'Post' ) );
+
+		$this->assertFalse( post_type_supports( POST_TYPE, 'comments' ) );
+		$this->assertFalse( post_type_supports( POST_TYPE, 'trackbacks' ) );
+		$this->assertFalse( comments_open( $target ) );
+		$this->assertFalse( pings_open( $target ) );
+		$this->assertTrue( comments_open( $post ) );
+		$this->assertTrue( pings_open( $post ) );
 	}
 
 	public function test_get_target(): void {

@@ -15,9 +15,12 @@ use WP_Post;
 const NONCE_NAME = 'annual_targets_nonce';
 
 /**
- * Adds the meta boxes to the target edit screen.
+ * Sets up the meta boxes on the screens for adding and editing a target.
  */
 function add_target_meta_boxes(): void {
+	// WordPress adds the Discussion box if anything, such as another plugin, gives targets comment support.
+	remove_meta_box( 'commentstatusdiv', POST_TYPE, 'normal' );
+
 	add_meta_box(
 		'annual-targets-settings',
 		__( 'Goal', 'annual-targets' ),

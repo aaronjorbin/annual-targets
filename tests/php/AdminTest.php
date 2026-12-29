@@ -194,6 +194,35 @@ final class AdminTest extends TestCase {
 		$this->assertStringNotContainsString( 'Create landing page', $html );
 	}
 
+	/** Gets the IDs of the meta boxes on the screen for adding a post, set up as WordPress does. */
+	private function add_screen_boxes( string $post_type ): array {
+		global $wp_meta_boxes;
+		require_once ABSPATH . 'wp-admin/includes/meta-boxes.php';
+		$wp_meta_boxes = array();
+		set_current_screen( $post_type );
+		register_and_do_post_meta_boxes( get_default_post_to_edit( $post_type, true ) );
+
+		// Removed boxes are left behind as false.
+		$boxes         = array_filter( array_merge( ...array_values( $wp_meta_boxes[ $post_type ]['normal'] ) ) );
+		$wp_meta_boxes = array();
+		return array_keys( $boxes );
+	}
+
+	public function test_add_target_screen_has_no_discussion_box(): void {
+		$this->assertContains( 'commentstatusdiv', $this->add_screen_boxes( 'post' ) );
+
+		$boxes = $this->add_screen_boxes( POST_TYPE );
+		$this->assertContains( 'annual-targets-settings', $boxes );
+		$this->assertNotContains( 'commentstatusdiv', $boxes );
+
+		add_post_type_support( POST_TYPE, 'comments' );
+		try {
+			$this->assertNotContains( 'commentstatusdiv', $this->add_screen_boxes( POST_TYPE ) );
+		} finally {
+			remove_post_type_support( POST_TYPE, 'comments' );
+		}
+	}
+
 	public function test_meta_boxes_for_a_published_target(): void {
 		$id   = $this->create_target( $this->create_tag() );
 		$html = $this->meta_boxes( $id );
