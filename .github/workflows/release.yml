@@ -20,7 +20,7 @@ jobs:
 
     steps:
       - name: Check out the plugin
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       # Only the files needed to run the plugin and the readme of the plugin directory are included.
       - name: Assemble and zip the plugin

@@ -5,6 +5,7 @@
 .git
 .github
 .gitignore
+CLAUDE.md
 README.md
 bin
 composer.json

@@ -139,6 +139,66 @@ final class TargetsTest extends TestCase {
 		$this->assertSame( 3, get_progress( $target ) );
 	}
 
+	public static function units(): array {
+		return array(
+			'posts' => array( TYPE_POSTS, 1 ),
+			'words' => array( TYPE_WORDS, 3 ),
+		);
+	}
+
+	#[DataProvider( 'units' )]
+	public function test_totals_are_cached( string $type, int $each ): void {
+		global $wpdb;
+		$target = get_target( $this->create_target( 0, array( META_TYPE => $type ) ) );
+		$this->create_post( 'A', '2027-01-01 00:00:00', null );
+		$this->assertSame( $each, get_progress( $target ) );
+
+		$queries = $wpdb->num_queries;
+		$this->assertSame( $each, get_progress( $target ) );
+		$this->assertSame( $queries, $wpdb->num_queries );
+	}
+
+	#[DataProvider( 'units' )]
+	public function test_cached_totals_follow_changes_to_posts( string $type, int $each ): void {
+		$target = get_target( $this->create_target( 0, array( META_TYPE => $type ) ) );
+		$a      = $this->create_post( 'A', '2027-01-01 00:00:00', null );
+		$b      = $this->create_post( 'B', '2027-01-02 00:00:00', null, 'draft' );
+		$this->assertSame( $each, get_progress( $target ) );
+
+		wp_publish_post( $b );
+		$this->assertSame( 2 * $each, get_progress( $target ) );
+		wp_trash_post( $a );
+		$this->assertSame( $each, get_progress( $target ) );
+		wp_delete_post( $b, true );
+		$this->assertSame( 0, get_progress( $target ) );
+	}
+
+	public function test_cached_totals_follow_changes_to_terms(): void {
+		$parent = wp_insert_term( 'Projects', 'category' )['term_id'];
+		$child  = wp_insert_term( 'Plugins', 'category' )['term_id'];
+		$target = get_target( $this->create_target( $parent ) );
+		$post   = $this->create_post( 'Post', '2027-01-01 00:00:00', null );
+		$this->assertSame( 0, get_progress( $target ) );
+
+		wp_set_post_categories( $post, array( $child ) );
+		$this->assertSame( 0, get_progress( $target ) );
+		wp_update_term( $child, 'category', array( 'parent' => $parent ) );
+		$this->assertSame( 1, get_progress( $target ) );
+		wp_remove_object_terms( $post, $child, 'category' );
+		$this->assertSame( 0, get_progress( $target ) );
+	}
+
+	public function test_targets_do_not_share_totals(): void {
+		$tag_id = $this->create_tag();
+		$this->create_post( 'Tagged', '2027-01-01 00:00:00', $tag_id );
+		$this->create_post( 'Untagged', '2027-01-01 00:00:00', null );
+
+		$this->assertSame( 1, get_progress( get_target( $this->create_target( $tag_id ) ) ) );
+		$this->assertSame( 2, get_progress( get_target( $this->create_target( 0, array( META_TYPE => TYPE_POSTS ) ) ) ) );
+		$this->assertSame( 6, get_progress( get_target( $this->create_target( 0, array( META_TYPE => TYPE_WORDS ) ) ) ) );
+		$this->assertSame( 0, get_progress( get_target( $this->create_target( $tag_id, array( META_YEAR => 2026 ) ) ) ) );
+	}
+
 	public function test_lists_more_posts_than_the_reading_setting(): void {
 		update_option( 'posts_per_page', 2 );
 		$tag_id = $this->create_tag();

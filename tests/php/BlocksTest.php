@@ -8,6 +8,7 @@ use function AnnualTargets\create_landing_page;
 use function AnnualTargets\get_target;
 use function AnnualTargets\register_blocks;
 
+use const AnnualTargets\MAX_LISTED_POSTS;
 use const AnnualTargets\META_GOAL;
 use const AnnualTargets\META_TYPE;
 use const AnnualTargets\META_YEAR;
@@ -82,6 +83,33 @@ final class BlocksTest extends TestCase {
 		);
 		$this->assertSame( array( 'First', 'Second' ), $this->titles( $oldest ) );
 		$this->assertStringContainsString( '<ol>', $oldest );
+	}
+
+	public function test_post_list_is_limited_but_keeps_its_numbering(): void {
+		$tag_id = $this->create_tag();
+		$id     = $this->create_target( $tag_id );
+		foreach ( range( 1, MAX_LISTED_POSTS + 1 ) as $number ) {
+			$this->create_post( "Post $number", gmdate( 'Y-m-d H:i:s', gmmktime( 0, $number, 0, 1, 1, 2027 ) ), $tag_id );
+		}
+
+		$newest = $this->render( 'posts', array( 'targetId' => $id ) );
+		$titles = $this->titles( $newest );
+		$this->assertCount( MAX_LISTED_POSTS, $titles );
+		$this->assertSame( 'Post 501', $titles[0] );
+		$this->assertStringContainsString( '<ol reversed start="501">', $newest );
+
+		$oldest = $this->render(
+			'posts',
+			array(
+				'targetId' => $id,
+				'order'    => 'asc',
+			)
+		);
+		$titles = $this->titles( $oldest );
+		$this->assertCount( MAX_LISTED_POSTS, $titles );
+		$this->assertSame( 'Post 1', $titles[0] );
+		$this->assertStringContainsString( '<ol>', $oldest );
+		$this->assertStringContainsString( '501/100 posts', $this->render( 'progress', array( 'targetId' => $id ) ) );
 	}
 
 	public function test_post_list_can_hide_dates(): void {

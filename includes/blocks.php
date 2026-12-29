@@ -67,6 +67,7 @@ function render_progress_block( array $attributes ): string {
  * Renders the post list block.
  *
  * Posts are numbered in the order they were published, whichever way the list is sorted.
+ * Only the first MAX_LISTED_POSTS in that order are listed.
  *
  * @param array $attributes Block attributes.
  */
@@ -76,7 +77,7 @@ function render_posts_block( array $attributes ): string {
 		return '';
 	}
 
-	$posts = get_target_posts( $target, $attributes['order'] );
+	$posts = get_target_posts( $target, $attributes['order'], MAX_LISTED_POSTS );
 	if ( ! $posts ) {
 		return sprintf(
 			'<div %1$s><p>%2$s</p></div>',
@@ -119,10 +120,19 @@ function render_posts_block( array $attributes ): string {
 		);
 	}
 
+	$numbering = '';
+	if ( 'asc' !== $attributes['order'] ) {
+		$numbering = ' reversed';
+		// Browsers count down from the number of items, which is too low when older posts are left out.
+		if ( MAX_LISTED_POSTS === count( $posts ) ) {
+			$numbering .= sprintf( ' start="%d"', get_total( $target, TYPE_POSTS ) );
+		}
+	}
+
 	return sprintf(
 		'<div %1$s><ol%2$s>%3$s</ol></div>',
 		get_block_wrapper_attributes(),
-		'asc' === $attributes['order'] ? '' : ' reversed',
+		$numbering,
 		$items
 	);
 }

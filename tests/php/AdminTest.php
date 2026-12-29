@@ -5,6 +5,7 @@ use function AnnualTargets\create_landing_page;
 use function AnnualTargets\get_landing_page;
 use function AnnualTargets\get_target;
 
+use const AnnualTargets\MAX_GOAL;
 use const AnnualTargets\META_GOAL;
 use const AnnualTargets\META_TERM;
 use const AnnualTargets\META_TYPE;
@@ -79,6 +80,22 @@ final class AdminTest extends TestCase {
 		$this->assertSame( array( TYPE_TAXONOMY, '50', '2028', (string) $term_id ), $this->saved_meta( $id ) );
 		$this->assertSame( $term_id, $this->submit_term( $id, "Aaron's R&D \\o/" ) );
 		$this->assertSame( $term_id, $this->submit_term( $this->create_target( 0 ), "Aaron's R&D \\o/" ) );
+	}
+
+	public function test_goal_has_a_maximum(): void {
+		$id = $this->create_target( 0 );
+		foreach ( array( (string) MAX_GOAL, (string) ( MAX_GOAL + 1 ), (string) PHP_INT_MAX ) as $goal ) {
+			$this->submit(
+				$id,
+				array(
+					'type' => TYPE_WORDS,
+					'goal' => $goal,
+					'year' => '2028',
+				)
+			);
+			$this->assertSame( '1000000000', get_post_meta( $id, META_GOAL, true ) );
+		}
+		$this->assertStringContainsString( 'max="1000000000"', $this->meta_boxes( $id ) );
 	}
 
 	public function test_changing_the_taxonomy_changes_the_term(): void {

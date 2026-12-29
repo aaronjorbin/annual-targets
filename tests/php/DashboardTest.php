@@ -6,6 +6,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 
 use function AnnualTargets\get_pace_text;
 
+use const AnnualTargets\MAX_GOAL;
 use const AnnualTargets\META_GOAL;
 use const AnnualTargets\META_YEAR;
 use const AnnualTargets\TYPE_POSTS;
@@ -72,6 +73,26 @@ final class DashboardTest extends TestCase {
 		$this->assertGreaterThan( strpos( $html, '>Now<' ), strpos( $html, '>Next<' ) );
 		$this->assertStringNotContainsString( '>Last<', $html );
 		$this->assertStringContainsString( 'Add Target', $html );
+	}
+
+	public function test_widget_survives_a_goal_stored_above_the_maximum(): void {
+		$this->create_target(
+			$this->create_tag(),
+			array(
+				META_YEAR => (int) wp_date( 'Y' ),
+				META_GOAL => PHP_INT_MAX,
+			)
+		);
+		$this->assertStringContainsString( '0/1,000,000,000 posts', $this->widget() );
+	}
+
+	public function test_pace_of_the_highest_goal(): void {
+		$target = array(
+			'type' => TYPE_WORDS,
+			'goal' => MAX_GOAL,
+			'year' => 2028,
+		);
+		$this->assertStringContainsString( 'behind pace', get_pace_text( $target, 0, new DateTimeImmutable( '2028-12-31 12:00' ) ) );
 	}
 
 	public function test_widget_without_targets(): void {
