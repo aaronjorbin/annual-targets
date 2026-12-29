@@ -24,6 +24,15 @@ const META_PAGE = '_annual_targets_page_id';
 // Cached on posts, because counting the words of a year of posts on every view would be slow.
 const META_WORDS = '_annual_targets_words';
 
+// Totals of every target, cached because public pages show them. Cleared when posts or terms change.
+const TOTALS_TRANSIENT = 'annual_targets_totals';
+
+// Keeps the numbers small enough to calculate with.
+const MAX_GOAL = 1000000000;
+
+// Enough for a post every day of the year, without letting one page load any number of posts.
+const MAX_LISTED_POSTS = 500;
+
 // What a target counts.
 const TYPE_POSTS    = 'posts';
 const TYPE_TAXONOMY = 'taxonomy';
@@ -78,7 +87,7 @@ function get_target( int $target_id ): ?array {
 	}
 
 	$type = get_post_meta( $post->ID, META_TYPE, true );
-	$goal = (int) get_post_meta( $post->ID, META_GOAL, true );
+	$goal = min( MAX_GOAL, (int) get_post_meta( $post->ID, META_GOAL, true ) );
 	$year = (int) get_post_meta( $post->ID, META_YEAR, true );
 	$term = TYPE_TAXONOMY === $type ? get_target_term( $post->ID ) : null;
 
@@ -165,18 +174,58 @@ function get_query_args( array $target ): array {
  * @param array $target Target from get_target().
  */
 function get_progress( array $target ): int {
-	if ( TYPE_WORDS === $target['type'] ) {
-		return array_sum( array_map( __NAMESPACE__ . '\get_word_count', get_target_posts( $target ) ) );
+	return get_total( $target, TYPE_WORDS === $target['type'] ? TYPE_WORDS : TYPE_POSTS );
+}
+
+/**
+ * Gets the number of posts that count towards a target, or of the words in them, from the cache when possible.
+ *
+ * @param array  $target Target from get_target().
+ * @param string $unit   TYPE_POSTS or TYPE_WORDS.
+ */
+function get_total( array $target, string $unit ): int {
+	$key    = $unit . ':' . $target['year'] . ':' . ( $target['term'] ? $target['term']->term_id : 0 );
+	$totals = get_transient( TOTALS_TRANSIENT );
+	$totals = is_array( $totals ) ? $totals : array();
+
+	if ( ! isset( $totals[ $key ] ) ) {
+		if ( TYPE_WORDS === $unit ) {
+			$totals[ $key ] = array_sum( array_map( __NAMESPACE__ . '\get_word_count', get_target_posts( $target ) ) );
+		} else {
+			$query = new WP_Query(
+				array(
+					'posts_per_page' => 1,
+					'fields'         => 'ids',
+				) + get_query_args( $target )
+			);
+
+			$totals[ $key ] = $query->found_posts;
+		}
+
+		// Expires in case a post changes while its total is being calculated, or without running any hooks.
+		set_transient( TOTALS_TRANSIENT, $totals, HOUR_IN_SECONDS );
 	}
 
-	$query = new WP_Query(
-		array(
-			'posts_per_page' => 1,
-			'fields'         => 'ids',
-		) + get_query_args( $target )
-	);
+	return (int) $totals[ $key ];
+}
 
-	return $query->found_posts;
+/**
+ * Clears the cached totals.
+ */
+function forget_totals(): void {
+	delete_transient( TOTALS_TRANSIENT );
+}
+
+/**
+ * Clears the cached totals when a post that could count changes.
+ *
+ * @param int     $post_id Post ID.
+ * @param WP_Post $post    Post that changed.
+ */
+function forget_totals_for_post( int $post_id, WP_Post $post ): void {
+	if ( 'post' === $post->post_type ) {
+		forget_totals();
+	}
 }
 
 /**
@@ -198,26 +247,28 @@ function get_word_count( WP_Post $post ): int {
 }
 
 /**
- * Clears a post's cached word count when it is saved.
+ * Clears a post's cached word count, and the totals that include it, when it is saved.
  *
  * @param int $post_id Post ID.
  */
 function forget_word_count( int $post_id ): void {
 	delete_post_meta( $post_id, META_WORDS );
+	forget_totals();
 }
 
 /**
- * Gets every published post that counts towards a target.
+ * Gets the published posts that count towards a target.
  *
  * @param array  $target Target from get_target().
  * @param string $order  'asc' for oldest first, anything else for newest first.
+ * @param int    $limit  Most posts to get, or -1 for every post.
  * @return WP_Post[]
  */
-function get_target_posts( array $target, string $order = 'desc' ): array {
+function get_target_posts( array $target, string $order = 'desc', int $limit = -1 ): array {
 	$direction = 'asc' === $order ? 'ASC' : 'DESC';
 	$query     = new WP_Query(
 		array(
-			'posts_per_page'         => -1,
+			'posts_per_page'         => $limit,
 			'orderby'                => array(
 				'date' => $direction,
 				'ID'   => $direction,

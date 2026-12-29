@@ -104,7 +104,7 @@ function render_settings_meta_box( WP_Post $post ): void {
 		<tr>
 			<th scope="row"><label for="annual-targets-goal"><?php esc_html_e( 'Goal', 'annual-targets' ); ?></label></th>
 			<td>
-				<input type="number" id="annual-targets-goal" name="annual_targets_goal" min="1" required aria-describedby="annual-targets-goal-description" value="<?php echo esc_attr( $goal ? $goal : '' ); ?>">
+				<input type="number" id="annual-targets-goal" name="annual_targets_goal" min="1" max="<?php echo esc_attr( (string) MAX_GOAL ); ?>" required aria-describedby="annual-targets-goal-description" value="<?php echo esc_attr( $goal ? $goal : '' ); ?>">
 				<p class="description" id="annual-targets-goal-description"><?php esc_html_e( 'The number of posts or words to publish.', 'annual-targets' ); ?></p>
 			</td>
 		</tr>
@@ -175,6 +175,7 @@ function render_landing_page_link( int $target_id ): void {
  * Saves the fields that define a target.
  *
  * Anything invalid is stored as empty, which leaves the target incomplete rather than wrong.
+ * A goal that is too high is lowered to MAX_GOAL.
  *
  * @param int $post_id Target post ID.
  */
@@ -186,7 +187,7 @@ function save_target_settings( int $post_id ): void {
 	}
 
 	$type     = isset( $_POST['annual_targets_type'] ) ? sanitize_key( $_POST['annual_targets_type'] ) : '';
-	$goal     = isset( $_POST['annual_targets_goal'] ) ? max( 0, (int) $_POST['annual_targets_goal'] ) : 0;
+	$goal     = isset( $_POST['annual_targets_goal'] ) ? min( MAX_GOAL, max( 0, (int) $_POST['annual_targets_goal'] ) ) : 0;
 	$year     = isset( $_POST['annual_targets_year'] ) ? (int) $_POST['annual_targets_year'] : 0;
 	$taxonomy = isset( $_POST['annual_targets_taxonomy'] ) ? sanitize_key( $_POST['annual_targets_taxonomy'] ) : '';
 	$name     = isset( $_POST['annual_targets_term'] ) ? sanitize_text_field( wp_unslash( $_POST['annual_targets_term'] ) ) : '';

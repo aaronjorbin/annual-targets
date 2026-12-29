@@ -25,7 +25,7 @@ Only published posts (the `post` type) count. The year is that of the publish da
 Two blocks work on any page or post:
 
 * **Target Progress** shows "42/100 posts for 2027 have been published" and a progress bar.
-* **Target Posts** lists every post that counts, with its order and dates configurable.
+* **Target Posts** lists the posts that count, up to 500, with its order and dates configurable.
 
 A dashboard widget shows the targets for this year and later, whether each is on pace, and what it will take to reach it: "To hit this goal, you need to publish a post every 3.5 days left this year."
 
