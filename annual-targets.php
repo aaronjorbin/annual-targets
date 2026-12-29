@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Annual Targets
  * Description:       Set a yearly goal for posts or words published, and track it on a page with blocks.
- * Version:           0.1.0
+ * Version:           0.1.1
  * Requires at least: 6.9
  * Requires PHP:      7.4
  * Author:            Aaron Jorbin
@@ -17,7 +17,7 @@ namespace AnnualTargets;
 
 defined( 'ABSPATH' ) || exit;
 
-const VERSION     = '0.1.0';
+const VERSION     = '0.1.1';
 const PLUGIN_FILE = __FILE__;
 
 require __DIR__ . '/includes/targets.php';

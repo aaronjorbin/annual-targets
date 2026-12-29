@@ -4,7 +4,7 @@ Tags: goals, writing, blocks, dashboard widget, progress
 Requires at least: 6.9
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.1.0
+Stable tag: 0.1.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -50,6 +50,12 @@ Published posts of the `post` type whose publish date is in the target's year, i
 The same way the editor counts them. For languages written without spaces between words, WordPress counts characters instead.
 
 == Changelog ==
+
+= 0.1.1 =
+* Fixed a crash on the dashboard when a target had an extremely high goal. Goals are now limited to 1 billion.
+* Totals are now cached, and the Target Posts block lists at most 500 posts, so that pages with many posts load faster.
+* Comments and pings are now always closed on targets, and the Discussion box is never shown when adding or editing one.
+* Targets are never selected by the random redirects in WordPress 7.2.
 
 = 0.1.0 =
 * Initial release.
