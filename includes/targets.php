@@ -61,6 +61,8 @@ function register_target_post_type(): void {
 				'not_found_in_trash' => __( 'No targets found in Trash.', 'annual-targets' ),
 			),
 			'public'          => false,
+			// Keeps targets out of WordPress 7.2's random redirects, such as example.com/random/.
+			'randomable'      => false,
 			'show_ui'         => true,
 			'menu_icon'       => 'dashicons-flag',
 			'capability_type' => 'page',
@@ -68,6 +70,16 @@ function register_target_post_type(): void {
 			'supports'        => array( 'title' ),
 		)
 	);
+}
+
+/**
+ * Closes comments and pings on targets, even when a target's own status says they are open.
+ *
+ * @param bool     $open    Whether the post is open for comments or pings.
+ * @param int|null $post_id Post ID.
+ */
+function close_target_discussion( $open, $post_id ): bool {
+	return $open && POST_TYPE !== get_post_type( $post_id );
 }
 
 /**

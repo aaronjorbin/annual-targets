@@ -29,6 +29,9 @@ add_action( 'init', __NAMESPACE__ . '\register_target_post_type' );
 add_action( 'init', __NAMESPACE__ . '\register_blocks' );
 add_action( 'rest_api_init', __NAMESPACE__ . '\register_rest_routes' );
 
+add_filter( 'comments_open', __NAMESPACE__ . '\close_target_discussion', 10, 2 );
+add_filter( 'pings_open', __NAMESPACE__ . '\close_target_discussion', 10, 2 );
+
 add_action( 'add_meta_boxes_' . POST_TYPE, __NAMESPACE__ . '\add_target_meta_boxes' );
 add_action( 'save_post_' . POST_TYPE, __NAMESPACE__ . '\save_target_settings' );
 add_action( 'save_post_post', __NAMESPACE__ . '\forget_word_count' );
